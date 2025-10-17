@@ -1,50 +1,71 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version change: Initial → 1.0.0
+Added principles: Minimal Dependencies, Progressive Enhancement, Test-First Development, 
+  Performance-First, Simplicity & Maintainability
+Added sections: Technology Constraints, Development Standards
+Templates requiring updates: ✅ All reviewed for alignment
+Follow-up TODOs: None
+-->
+
+# FitTracker Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Minimal Dependencies
+MUST minimize external dependencies to reduce attack surface, bundle size, and maintenance burden.
+Dependencies MUST be justified by clear value proposition. Prefer vanilla JavaScript, CSS, and HTML 
+over frameworks when functionality can be achieved without significant complexity increase.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+**Rationale**: Reduces security vulnerabilities, improves load times, decreases long-term maintenance 
+costs, and ensures greater control over application behavior.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Progressive Enhancement
+MUST build core functionality that works without JavaScript first, then enhance with client-side 
+features. All critical user workflows MUST be accessible with basic HTML and CSS.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Rationale**: Ensures accessibility, improves SEO, provides fallback for users with limited 
+connectivity or disabled JavaScript, and encourages semantic HTML structure.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Test-First Development (NON-NEGOTIABLE)
+TDD mandatory: Tests written → User approved → Tests fail → Then implement. 
+Red-Green-Refactor cycle strictly enforced. All features MUST have unit tests and 
+critical user paths MUST have integration tests.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: Ensures code quality, prevents regressions, documents expected behavior, 
+and enables confident refactoring.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Performance-First
+MUST prioritize fast load times and responsive interactions. Target metrics: 
+<100KB initial bundle, <2s First Contentful Paint, <100ms response to user input.
+Performance budgets are non-negotiable constraints.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Rationale**: User experience directly impacts engagement and accessibility. Performance 
+constraints force architectural decisions that lead to cleaner, more efficient code.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Simplicity & Maintainability
+MUST choose the simplest solution that meets requirements. Prefer explicit over clever code.
+Avoid premature optimization and over-engineering. YAGNI principles strictly enforced.
+
+**Rationale**: Reduces cognitive load, improves debugging, enables faster feature development, 
+and makes the codebase accessible to developers of varying experience levels.
+
+## Technology Constraints
+
+Web-first architecture using standard web technologies. Backend MUST be stateless and API-driven.
+Database MUST be lightweight (SQLite for development, PostgreSQL for production). 
+No client-side frameworks unless justified by specific requirements that cannot be met with vanilla technologies.
+
+## Development Standards
+
+All code MUST pass linting and formatting checks. Features MUST be developed in feature branches 
+with comprehensive testing before merge. Documentation MUST be updated with each feature.
+Performance impact MUST be measured and approved before deployment.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Constitution supersedes all other practices. Amendments require documentation, approval, and migration plan.
+All PRs/reviews must verify compliance with principles. Complexity must be justified against 
+principles. Feature proposals MUST demonstrate alignment with minimal dependency and performance goals.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-10-17 | **Last Amended**: 2025-10-17

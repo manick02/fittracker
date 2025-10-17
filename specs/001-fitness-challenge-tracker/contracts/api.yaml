@@ -1,0 +1,635 @@
+openapi: 3.0.3
+info:
+  title: Fitness Challenge Tracker API
+  description: RESTful API for fitness challenge tracker with Google OAuth2 and Strava integration
+  version: 1.0.0
+  contact:
+    name: FitTracker Team
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Development server
+  - url: https://fittracker.app/api/v1
+    description: Production server
+
+security:
+  - GoogleOAuth2: []
+
+paths:
+  # Authentication endpoints
+  /auth/google:
+    post:
+      summary: Authenticate with Google OAuth2
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                credential:
+                  type: string
+                  description: Google OAuth2 credential token
+              required:
+                - credential
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  token:
+                    type: string
+                    description: JWT access token
+        '401':
+          description: Authentication failed
+
+  /auth/strava/connect:
+    post:
+      summary: Connect Strava account
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: Strava OAuth2 authorization code
+              required:
+                - code
+      responses:
+        '200':
+          description: Strava connected successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  athlete_id:
+                    type: string
+        '400':
+          description: Invalid authorization code
+
+  /auth/strava/disconnect:
+    delete:
+      summary: Disconnect Strava account
+      tags:
+        - Authentication
+      responses:
+        '200':
+          description: Strava disconnected successfully
+
+  # User profile endpoints
+  /users/me:
+    get:
+      summary: Get current user profile
+      tags:
+        - Users
+      responses:
+        '200':
+          description: User profile retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  # Activity endpoints
+  /activities:
+    get:
+      summary: Get user's activities
+      tags:
+        - Activities
+      parameters:
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Filter activities from this date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Filter activities until this date
+        - name: activity_type
+          in: query
+          schema:
+            type: string
+          description: Filter by activity type
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 100
+          description: Number of activities to return
+      responses:
+        '200':
+          description: Activities retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activities:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Activity'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /activities/sync:
+    post:
+      summary: Trigger Strava data sync
+      tags:
+        - Activities
+      responses:
+        '202':
+          description: Sync initiated successfully
+        '400':
+          description: Strava not connected
+
+  # Challenge endpoints  
+  /challenges:
+    get:
+      summary: Get challenges (user's or public)
+      tags:
+        - Challenges
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, completed, draft]
+          description: Filter by challenge status
+        - name: participated
+          in: query
+          schema:
+            type: boolean
+          description: Filter challenges user is participating in
+      responses:
+        '200':
+          description: Challenges retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Challenge'
+
+    post:
+      summary: Create new challenge
+      tags:
+        - Challenges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateChallengeRequest'
+      responses:
+        '201':
+          description: Challenge created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+        '400':
+          description: Invalid challenge data
+
+  /challenges/{challengeId}:
+    get:
+      summary: Get challenge details with leaderboard
+      tags:
+        - Challenges
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Challenge details retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Challenge'
+                  - type: object
+                    properties:
+                      leaderboard:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ChallengeParticipant'
+
+    put:
+      summary: Update challenge (creator only)
+      tags:
+        - Challenges
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChallengeRequest'
+      responses:
+        '200':
+          description: Challenge updated successfully
+        '403':
+          description: Not authorized to update challenge
+        '404':
+          description: Challenge not found
+
+  /challenges/{challengeId}/join:
+    post:
+      summary: Join challenge
+      tags:
+        - Challenges
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successfully joined challenge
+        '400':
+          description: Cannot join challenge (already joined, ended, etc.)
+
+  /challenges/{challengeId}/leave:
+    delete:
+      summary: Leave challenge
+      tags:
+        - Challenges
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successfully left challenge
+
+  /challenges/{challengeId}/invite:
+    post:
+      summary: Invite users to challenge
+      tags:
+        - Challenges
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emails:
+                  type: array
+                  items:
+                    type: string
+                    format: email
+              required:
+                - emails
+      responses:
+        '200':
+          description: Invitations sent successfully
+
+  # Notification endpoints
+  /notifications:
+    get:
+      summary: Get user notifications
+      tags:
+        - Notifications
+      parameters:
+        - name: unread_only
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Notifications retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+
+  /notifications/{notificationId}/read:
+    put:
+      summary: Mark notification as read
+      tags:
+        - Notifications
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification marked as read
+
+components:
+  securitySchemes:
+    GoogleOAuth2:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+        strava_connected:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - name
+        - strava_connected
+
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        activity_type:
+          type: string
+        distance:
+          type: number
+          format: float
+        duration:
+          type: integer
+        start_date:
+          type: string
+          format: date-time
+        average_speed:
+          type: number
+          format: float
+          nullable: true
+        elevation_gain:
+          type: number
+          format: float
+          nullable: true
+        calories:
+          type: integer
+          nullable: true
+      required:
+        - id
+        - name
+        - activity_type
+        - distance
+        - duration
+        - start_date
+
+    Challenge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        creator_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        goal_type:
+          type: string
+          enum: [distance, activity_count, time]
+        goal_value:
+          type: number
+          format: float
+        goal_unit:
+          type: string
+        activity_types:
+          type: array
+          items:
+            type: string
+        start_date:
+          type: string
+          format: date-time
+        end_date:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [draft, active, completed, cancelled]
+        participant_count:
+          type: integer
+        winner_announced:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - creator_id
+        - title
+        - goal_type
+        - goal_value
+        - goal_unit
+        - start_date
+        - end_date
+        - status
+
+    ChallengeParticipant:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+        current_progress:
+          type: number
+          format: float
+        goal_achieved:
+          type: boolean
+        rank:
+          type: integer
+        last_activity_date:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - user_id
+        - name
+        - current_progress
+        - goal_achieved
+        - rank
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [invitation, milestone, result, reminder]
+        title:
+          type: string
+        message:
+          type: string
+        challenge_id:
+          type: string
+          format: uuid
+          nullable: true
+        read:
+          type: boolean
+        sent_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - title
+        - message
+        - read
+        - sent_at
+
+    CreateChallengeRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        goal_type:
+          type: string
+          enum: [distance, activity_count, time]
+        goal_value:
+          type: number
+          format: float
+          minimum: 0.1
+        goal_unit:
+          type: string
+        activity_types:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        start_date:
+          type: string
+          format: date-time
+        end_date:
+          type: string
+          format: date-time
+        invite_emails:
+          type: array
+          items:
+            type: string
+            format: email
+          default: []
+      required:
+        - title
+        - goal_type
+        - goal_value
+        - goal_unit
+        - activity_types
+        - start_date
+        - end_date
+
+    UpdateChallengeRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        status:
+          type: string
+          enum: [draft, active, cancelled]
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        has_next:
+          type: boolean
+      required:
+        - page
+        - limit
+        - total
+        - has_next
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: integer
+      required:
+        - error
+        - message
