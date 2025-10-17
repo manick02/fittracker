@@ -53,7 +53,7 @@ After adding screenshots, the README.md will automatically display them in the S
 
 ## Current Screenshots
 
-- [ ] `landing-page.png` - Main landing/login page
+- [x] `landing-page.png` - Main landing/login page ✅
 - [ ] `user-profile.png` - User profile management
 - [ ] `google-signin.png` - Authentication flow
 

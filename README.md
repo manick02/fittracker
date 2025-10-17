@@ -4,32 +4,26 @@ A modern fitness challenge tracking application that helps you compete with frie
 
 ## 📸 Screenshots
 
-> **🚧 Screenshots Coming Soon!** 
-> 
-> To see the FitTracker application in action:
-> 1. Follow the [setup guide](./tutorial.md) to run the application
-> 2. Open http://localhost:5173 to view the beautiful landing page
-> 3. See [screenshot instructions](./docs/screenshots/README.md) to add images to this repository
+### Landing Page
+![FitTracker Landing Page](./docs/screenshots/landing-page.png)
 
-### What You'll See:
+*Beautiful onboarding experience with modern design, featuring Google OAuth2 authentication, comprehensive features overview, and responsive layout that works seamlessly across all devices.*
 
-🎨 **Landing Page** - Beautiful onboarding experience with:
-- Modern gradient design and FitTracker branding
-- Features overview (Strava sync, challenges, progress tracking)
-- Google OAuth2 sign-in integration
-- Responsive mobile-friendly layout
+---
 
-👤 **User Profile** - Complete profile management with:
-- User information editing capabilities
-- Strava account connection status
-- Account settings and logout options
-- Real-time status updates
+**Key Features Shown:**
+- 🎨 **Modern Design** - Gradient backgrounds and clean typography
+- 🔐 **Google Sign-In** - Seamless OAuth2 authentication
+- ✨ **Features Overview** - Strava sync, challenges, progress tracking
+- 📱 **Responsive Layout** - Mobile-first design approach
+- 🏃‍♂️ **Fitness Focus** - Clear value proposition for fitness enthusiasts
 
-🔐 **Authentication Flow** - Seamless sign-in experience:
-- Google OAuth2 integration
-- Secure JWT token management
-- Automatic profile creation
-- Smooth redirect handling
+### Coming Soon
+- 👤 **User Profile Management** - Complete profile editing with Strava integration
+- 🏆 **Challenge Dashboard** - Create and participate in fitness challenges  
+- � **Progress Analytics** - Detailed statistics and achievement tracking
+
+> Want to see more? Follow our [setup guide](./tutorial.md) to run the application locally and explore all features!
 
 ## ✨ Features
 
